@@ -1,3 +1,4 @@
+
 import re
 import string
 
@@ -11,53 +12,27 @@ from nltk.corpus import stopwords
 
 STOPWORDS = set(stopwords.words("english"))
 
-try:
-
-    NLP = spacy.load("en_core_web_sm")
-
-except OSError:
-
-    # Fallback: download model automatically (happens once)
-
-    import subprocess, sys
-
-    # Runs the spaCy download command in the current Python environment
-
-    subprocess.run(
-        [sys.executable, "-m", "spacy", "download", "en_core_web_sm"],
-        check=True,
-    )
-
-    NLP = spacy.load("en_core_web_sm")
+# Load the model installed through requirements.txt
+NLP = spacy.load("en_core_web_sm")
 
 
-def remove_urls(
-        text: str
-        ) -> str:
-    
+def remove_urls(text: str) -> str:
     """Strip http/https URLs from text."""
-
     return re.sub(r"https?://\S+|www\.\S+", " ", text)
 
 
-def remove_emails(
-        text: str
-        ) -> str:
-
+def remove_emails(text: str) -> str:
     """Strip email addresses from text."""
-
     return re.sub(r"\S+@\S+", " ", text)
 
 
-def remove_special_characters(
-        text: str
-        ) -> str:
+def remove_special_characters(text: str) -> str:
     """
     Keep only alphanumeric characters and spaces.
     Replaces punctuation and other symbols with a space.
     """
 
-    # Allow hyphens inside words (e.g. 'full-stack') but remove standalone ones
+    # Allow hyphens inside words (e.g. 'full-stack')
     text = re.sub(r"[^a-zA-Z0-9\s\-]", " ", text)
 
     # Collapse multiple spaces
@@ -66,25 +41,17 @@ def remove_special_characters(
     return text
 
 
-def tokenize(
-        text: str
-        ) -> list[str]:
+def tokenize(text: str) -> list[str]:
     """Split text into lowercase word tokens."""
-
     return text.lower().split()
 
 
-def remove_stopwords(
-        tokens: list[str]
-        ) -> list[str]:
+def remove_stopwords(tokens: list[str]) -> list[str]:
     """Filter out NLTK English stopwords."""
-
     return [t for t in tokens if t not in STOPWORDS and len(t) > 1]
 
 
-def lemmatize(
-        tokens: list[str]
-        ) -> list[str]:
+def lemmatize(tokens: list[str]) -> list[str]:
     """
     Lemmatise tokens using spaCy.
     Processes the joined string for better POS tagging context.
@@ -95,9 +62,7 @@ def lemmatize(
     return [token.lemma_ for token in doc if not token.is_space]
 
 
-def preprocess_text(
-        text: str
-        ) -> str:
+def preprocess_text(text: str) -> str:
     """
     Full preprocessing pipeline.
 
@@ -109,6 +74,7 @@ def preprocess_text(
     str
         Cleaned, lemmatised, stopword-free string ready for embedding.
     """
+
     if not text or not text.strip():
         return ""
 
@@ -118,9 +84,7 @@ def preprocess_text(
     text = text.lower()
 
     tokens = tokenize(text)
-
     tokens = remove_stopwords(tokens)
-
     tokens = lemmatize(tokens)
 
     tokens = [t for t in tokens if len(t) > 1]
